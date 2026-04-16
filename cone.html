@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Draining from a Cone — Related Rates</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: #ffffff;
+    color: #111111;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+    gap: 28px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    color: #333333;
+    text-align: center;
+  }
+
+  h1 span {
+    color: #111111;
+    font-style: italic;
+  }
+
+  .layout {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .canvas-wrap {
+    background: #f5f5f5;
+    border: 1px solid #bbbbbb;
+    border-radius: 12px;
+    padding: 20px;
+    flex: 0 0 auto;
+  }
+
+  canvas { display: block; border-radius: 6px; }
+
+  .panel {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    background: #f5f5f5;
+    border: 1px solid #bbbbbb;
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .card h2 {
+    font-size: 0.7rem;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #777777;
+    margin-bottom: 16px;
+  }
+
+  .slider-row { display: flex; flex-direction: column; gap: 14px; }
+
+  .slider-item label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+    color: #444444;
+  }
+
+  .slider-item label .var { font-style: italic; color: #111111; font-size: 0.95rem; }
+
+  .slider-item label .val {
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #111111;
+    background: #dddddd;
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 64px;
+    text-align: right;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    background: #bbbbbb; border-radius: 2px;
+    outline: none; cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #333333; border: 2px solid #ffffff;
+    box-shadow: 0 0 6px rgba(0,0,0,0.3);
+    cursor: pointer; transition: background 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { background: #000000; }
+
+  input[type=range].warn::-webkit-slider-thumb {
+    background: #555555;
+    box-shadow: 0 0 6px rgba(0,0,0,0.4);
+  }
+
+  .result-block { text-align: center; padding: 10px 0; }
+
+  .result-label {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.12em; color: #777777; margin-bottom: 8px;
+  }
+
+  .result-value {
+    font-size: 2.4rem; font-family: 'Courier New', monospace;
+    font-weight: bold; letter-spacing: -0.02em;
+    color: #111111; transition: color 0.2s;
+  }
+
+  .result-unit { font-size: 0.78rem; color: #777777; margin-top: 4px; }
+
+  .eq-block { display: flex; flex-direction: column; gap: 12px; }
+
+  .eq-line {
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem; color: #444444;
+    line-height: 1.6; padding: 8px 12px;
+    background: #e8e8e8; border-radius: 6px;
+    border-left: 3px solid #bbbbbb;
+  }
+
+  .eq-line.highlight { border-left-color: #333333; color: #111111; }
+  .eq-line .k   { color: #333333; }
+  .eq-line .n   { color: #000000; }
+  .eq-line .v   { color: #000000; font-weight: bold; }
+  .eq-line .sym { color: #333333; }
+
+  .play-row { display: flex; gap: 8px; margin-top: 16px; }
+
+  .play-row button {
+    font-family: 'Georgia', serif; font-size: 0.82rem;
+    padding: 6px 14px; border-radius: 6px;
+    border: 1px solid #bbbbbb; background: #e8e8e8;
+    color: #111111; cursor: pointer; transition: background 0.15s;
+  }
+
+  .play-row button:hover { background: #cccccc; }
+
+  .play-row button.active {
+    background: #333333; color: #ffffff; border-color: #333333;
+  }
+
+  .problem-text { font-size: 0.92rem; line-height: 1.75; color: #333333; }
+
+  .problem-text .num {
+    font-family: 'Courier New', monospace;
+    font-weight: bold; color: #111111;
+  }
+
+  .warning {
+    font-size: 0.78rem; color: #555555;
+    text-align: center; min-height: 1.1em; letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+<h1>Water Draining from a Cone &mdash; <span>Related Rates</span></h1>
+
+<div class="layout">
+  <div class="canvas-wrap">
+    <canvas id="cv" width="380" height="380"></canvas>
+  </div>
+
+  <div class="panel">
+
+    <!-- Problem -->
+    <div class="card">
+      <h2>Problem</h2>
+      <p class="problem-text" id="problemText"></p>
+    </div>
+
+    <!-- Parameters -->
+    <div class="card">
+      <h2>Parameters</h2>
+      <div class="slider-row">
+
+        <div class="slider-item">
+          <label>
+            <span>Cone radius <span class="var">R</span></span>
+            <span class="val" id="valR">4.0 ft</span>
+          </label>
+          <input type="range" id="slR" min="1" max="10" step="0.1" value="4">
+        </div>
+
+        <div class="slider-item">
+          <label>
+            <span>Cone height <span class="var">H</span></span>
+            <span class="val" id="valH">10.0 ft</span>
+          </label>
+          <input type="range" id="slH" min="2" max="20" step="0.1" value="10">
+        </div>
+
+        <div class="slider-item">
+          <label>
+            <span>Water height <span class="var">h</span></span>
+            <span class="val" id="valh">6.0 ft</span>
+          </label>
+          <input type="range" id="slh" min="0.2" max="9.9" step="0.1" value="6">
+        </div>
+
+        <div class="slider-item">
+          <label>
+            <span>Drain rate <span class="var">dV/dt</span></span>
+            <span class="val" id="valDV">2.0 ft³/s</span>
+          </label>
+          <input type="range" id="slDV" min="0.1" max="10" step="0.1" value="2">
+        </div>
+
+        <div class="slider-item">
+          <label>
+            <span>Time <span class="var">t</span></span>
+            <span class="val" id="valT">0.00 s</span>
+          </label>
+          <input type="range" id="slT" min="0" max="10" step="0.01" value="0">
+        </div>
+
+      </div>
+
+      <div class="play-row">
+        <button id="btnPlay">&#9654; Play</button>
+        <button id="btnReset">&#8635; Reset</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="card">
+      <h2>Result</h2>
+      <div class="result-block">
+        <div class="result-label">dh/dt — water level drops at</div>
+        <div class="result-value" id="resultVal">—</div>
+        <div class="result-unit">feet per second</div>
+      </div>
+      <div class="warning" id="warn"></div>
+    </div>
+
+    <!-- Equation -->
+    <div class="card">
+      <h2>Equation</h2>
+      <div class="eq-block">
+        <div class="eq-line">
+          <span class="sym">V</span><span class="k"> = (1/3)π</span><span class="sym">r</span><span class="k">²</span><span class="sym">h</span>
+        </div>
+        <div class="eq-line">
+          <span class="sym">r</span><span class="k">/</span><span class="sym">h</span><span class="k"> = </span><span class="sym">R</span><span class="k">/</span><span class="sym">H</span><span class="k"> &nbsp;⟹&nbsp; </span><span class="sym">r</span><span class="k"> = (</span><span class="sym">R</span><span class="k">/</span><span class="sym">H</span><span class="k">)</span><span class="sym">h</span>
+        </div>
+        <div class="eq-line">
+          <span class="sym">V</span><span class="k"> = (π</span><span class="sym">R</span><span class="k">²/3</span><span class="sym">H</span><span class="k">²) · </span><span class="sym">h</span><span class="k">³</span>
+        </div>
+        <div class="eq-line">
+          <span class="k">dV/dt = (π</span><span class="sym">R</span><span class="k">²</span><span class="sym">h</span><span class="k">²/</span><span class="sym">H</span><span class="k">²) · dh/dt</span>
+        </div>
+        <div class="eq-line">
+          <span class="k">dh/dt = &minus;(dV/dt · </span><span class="sym">H</span><span class="k">²) / (π</span><span class="sym">R</span><span class="k">² · </span><span class="sym">h</span><span class="k">²)</span>
+        </div>
+        <div class="eq-line highlight" id="eqNums">—</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer style="font-size:0.78rem; color:#aaaaaa; letter-spacing:0.04em; margin-top:8px; padding-bottom:24px;">
+  Made by Andrew, Shloke, Stefan, Chit Ming &mdash; Period 5
+</footer>
+
+<script>
+  const cv  = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+
+  const slR  = document.getElementById('slR');
+  const slH  = document.getElementById('slH');
+  const slh  = document.getElementById('slh');
+  const slDV = document.getElementById('slDV');
+  const slT  = document.getElementById('slT');
+
+  const valR  = document.getElementById('valR');
+  const valH  = document.getElementById('valH');
+  const valh  = document.getElementById('valh');
+  const valDV = document.getElementById('valDV');
+  const valT  = document.getElementById('valT');
+
+  const resultVal   = document.getElementById('resultVal');
+  const eqNums      = document.getElementById('eqNums');
+  const problemText = document.getElementById('problemText');
+  const warn        = document.getElementById('warn');
+  const btnPlay     = document.getElementById('btnPlay');
+  const btnReset    = document.getElementById('btnReset');
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let R = 4, H = 10, h = 6, dvdt = 2;
+  let t = 0, h0 = 6, playing = false, lastTimestamp = null;
+
+  function fmt(v, d = 2) { return v.toFixed(d); }
+
+  function calcTMax() {
+    return dvdt > 0 ? (h0 * h0 * h0 * Math.PI * R * R) / (3 * dvdt * H * H) : 0;
+  }
+
+  function hAtTime(tt) {
+    const h3 = h0 * h0 * h0 - (3 * dvdt * H * H) / (Math.PI * R * R) * tt;
+    return Math.pow(Math.max(0, h3), 1 / 3);
+  }
+
+  function calcDhdt(hv) {
+    if (hv < 0.01) return -Infinity;
+    return -(dvdt * H * H) / (Math.PI * R * R * hv * hv);
+  }
+
+  function enforce() {
+    if (h > H - 0.05) h = H - 0.05;
+    slh.max = (H - 0.1).toFixed(1);
+  }
+
+  // ── Animation ──────────────────────────────────────────────────────────────
+  function resetTime() {
+    enforce();
+    playing = false;
+    lastTimestamp = null;
+    t = 0;
+    h0 = h;
+    btnPlay.textContent = '▶ Play';
+    btnPlay.classList.remove('active');
+    update();
+  }
+
+  function tick(timestamp) {
+    if (!playing) return;
+    if (lastTimestamp !== null) t += (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    h = hAtTime(t);
+
+    if (h <= 0.05) {
+      h = 0.05;
+      playing = false;
+      btnPlay.textContent = '▶ Play';
+      btnPlay.classList.remove('active');
+      update();
+      return;
+    }
+
+    slT.value = fmt(t);
+    update();
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      lastTimestamp = null;
+      btnPlay.textContent = '▶ Play';
+      btnPlay.classList.remove('active');
+    } else {
+      if (hAtTime(t) <= 0.05) { t = 0; h0 = h; }
+      playing = true;
+      btnPlay.textContent = '⏸ Pause';
+      btnPlay.classList.add('active');
+      requestAnimationFrame(tick);
+    }
+  });
+
+  btnReset.addEventListener('click', resetTime);
+
+  // ── Canvas ─────────────────────────────────────────────────────────────────
+  function draw() {
+    const W = cv.width, CH = cv.height;
+    ctx.clearRect(0, 0, W, CH);
+
+    // Scale: fit cone (height H, half-width R) within canvas with margin
+    const margin = 52;
+    const scaleY = (CH - margin * 2) / (H * 1.1);
+    const scaleX = (W / 2 - margin - 26) / (R * 1.1);
+    const scale  = Math.min(scaleY, scaleX);
+
+    const cx      = W / 2;
+    const apex_y  = CH - margin;           // apex at bottom
+    const top_y   = apex_y - H * scale;   // top rim
+    const water_y = apex_y - h * scale;   // water surface
+    const r_px    = R * scale;            // top half-radius in pixels
+    const wr_px   = (R / H) * h * scale; // water surface half-radius
+
+    // ── Horizontal guide lines (one per foot) ──
+    ctx.strokeStyle = '#eeeeee';
+    ctx.lineWidth = 1;
+    for (let i = 1; apex_y - i * scale >= top_y - 2; i++) {
+      const ly = apex_y - i * scale;
+      const hw = (R / H) * i * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, ly);
+      ctx.lineTo(cx + hw, ly);
+      ctx.stroke();
+    }
+
+    // ── Water fill ──
+    ctx.fillStyle = 'rgba(0,0,0,0.07)';
+    ctx.beginPath();
+    ctx.moveTo(cx, apex_y);
+    ctx.lineTo(cx - wr_px, water_y);
+    ctx.lineTo(cx + wr_px, water_y);
+    ctx.closePath();
+    ctx.fill();
+
+    // ── Cone outline ──
+    ctx.strokeStyle = '#333333';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, apex_y); ctx.lineTo(cx - r_px, top_y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, apex_y); ctx.lineTo(cx + r_px, top_y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r_px, top_y); ctx.lineTo(cx + r_px, top_y); ctx.stroke();
+
+    // ── Water surface line ──
+    if (h > 0.15) {
+      ctx.strokeStyle = '#444444';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - wr_px, water_y);
+      ctx.lineTo(cx + wr_px, water_y);
+      ctx.stroke();
+    }
+
+    // ── Apex dot ──
+    ctx.fillStyle = '#333333';
+    ctx.beginPath(); ctx.arc(cx, apex_y, 4, 0, Math.PI * 2); ctx.fill();
+
+    // ── Dimension: H (right side) ──
+    {
+      const dOff = 20;
+      const xl = cx + r_px + dOff;
+      ctx.strokeStyle = '#aaaaaa';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx + r_px, top_y); ctx.lineTo(xl, top_y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx,         apex_y); ctx.lineTo(xl, apex_y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xl, top_y + 4); ctx.lineTo(xl, apex_y - 4); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#666666';
+      ctx.font = '11px Georgia';
+      ctx.textAlign = 'left';
+      ctx.fillText(`H = ${fmt(H, 1)}`, xl + 4, (top_y + apex_y) / 2 + 4);
+    }
+
+    // ── Dimension: h (left side) ──
+    if (h > 0.3) {
+      const dOff = 20;
+      const xl = cx - r_px - dOff;
+      ctx.strokeStyle = '#aaaaaa';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx - wr_px, water_y); ctx.lineTo(xl, water_y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx,          apex_y);  ctx.lineTo(xl, apex_y);  ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xl, water_y + 4); ctx.lineTo(xl, apex_y - 4);  ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#666666';
+      ctx.font = '11px Georgia';
+      ctx.textAlign = 'right';
+      ctx.fillText(`h = ${fmt(h, 1)}`, xl - 4, (water_y + apex_y) / 2 + 4);
+    }
+
+    // ── Dimension: R (above top rim, right half) ──
+    if (r_px > 14) {
+      const dOff = 14;
+      ctx.strokeStyle = '#aaaaaa';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx,        top_y); ctx.lineTo(cx,        top_y - dOff); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + r_px, top_y); ctx.lineTo(cx + r_px, top_y - dOff); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 4, top_y - dOff); ctx.lineTo(cx + r_px - 4, top_y - dOff); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#666666';
+      ctx.font = '11px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText(`R = ${fmt(R, 1)}`, cx + r_px / 2, top_y - dOff - 4);
+    }
+
+    // ── Dimension: r (at water surface, right half) ──
+    if (wr_px > 10 && h > 0.3) {
+      const dOff = 10;
+      const yl = water_y - dOff;
+      ctx.strokeStyle = '#aaaaaa';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx,         water_y); ctx.lineTo(cx,         yl); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + wr_px, water_y); ctx.lineTo(cx + wr_px, yl); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 4, yl); ctx.lineTo(cx + wr_px - 4, yl); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#666666';
+      ctx.font = '11px Georgia';
+      ctx.textAlign = 'center';
+      ctx.fillText(`r = ${fmt(R * h / H, 1)}`, cx + wr_px / 2, yl - 4);
+    }
+
+    // ── dh/dt arrow at water surface (downward) ──
+    const dhdt = calcDhdt(h);
+    if (h > 0.15 && isFinite(dhdt)) {
+      const arrowLen = Math.min(Math.abs(dhdt) * 14, 55);
+      drawArrow(cx, water_y, cx, water_y + arrowLen, '#333333', 'dh/dt');
+    }
+
+    // ── dV/dt drain arrow below apex ──
+    drawArrow(cx, apex_y + 6, cx, apex_y + 32, '#777777', 'dV/dt');
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, label) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 4) return;
+    const ux = dx / len, uy = dy / len;
+    const headLen = 9;
+
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * ux + headLen * 0.4 * uy, y2 - headLen * uy - headLen * 0.4 * ux);
+    ctx.lineTo(x2 - headLen * ux - headLen * 0.4 * uy, y2 - headLen * uy + headLen * 0.4 * ux);
+    ctx.closePath(); ctx.fill();
+
+    ctx.font = '11px Courier New';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x2 + ux * 16, y2 + uy * 16);
+  }
+
+  // ── UI update ──────────────────────────────────────────────────────────────
+  function update() {
+    enforce();
+    const dhdt = calcDhdt(h);
+    const rNow = R * h / H;
+
+    valR.textContent  = `${fmt(R)} ft`;
+    valH.textContent  = `${fmt(H)} ft`;
+    valh.textContent  = `${fmt(h)} ft`;
+    valDV.textContent = `${fmt(dvdt)} ft³/s`;
+    valT.textContent  = `${fmt(t)} s`;
+
+    slh.value    = h;
+    slh.disabled = playing;
+
+    const tm  = calcTMax();
+    slT.max   = fmt(tm);
+    slT.value = fmt(t);
+
+    warn.textContent = '';
+    slh.classList.remove('warn');
+    if (h < 0.15 * H) {
+      warn.textContent = 'Water nearly empty — h → 0';
+      slh.classList.add('warn');
+    }
+
+    if (h > 0.01 && isFinite(dhdt)) {
+      resultVal.textContent = fmt(dhdt);
+    } else {
+      resultVal.textContent = '−∞';
+    }
+
+    // Equation with live numbers
+    const hFmt    = fmt(h);
+    const HFmt    = fmt(H);
+    const RFmt    = fmt(R);
+    const dvFmt   = fmt(dvdt);
+    const dhdtFmt = h > 0.01 && isFinite(dhdt) ? fmt(dhdt) : '−∞';
+    eqNums.innerHTML =
+      `<span class="k">dh/dt = &minus;(</span><span class="n">${dvFmt}</span>` +
+      `<span class="k"> &middot; </span><span class="n">${HFmt}</span>` +
+      `<span class="k">²) / (π &middot; </span><span class="n">${RFmt}</span>` +
+      `<span class="k">² &middot; </span><span class="n">${hFmt}</span>` +
+      `<span class="k">²) = </span><span class="v">${dhdtFmt}</span>`;
+
+    // Problem statement
+    problemText.innerHTML =
+      `A conical tank <span class="num">${fmt(H)}</span> ft tall with a top radius of ` +
+      `<span class="num">${fmt(R)}</span> ft is draining at ` +
+      `<span class="num">${fmt(dvdt)}</span> ft³/s. ` +
+      `At the moment when the water is <span class="num">${fmt(h)}</span> ft deep ` +
+      `(water surface radius <span class="num">${fmt(rNow)}</span> ft), ` +
+      `how fast is the water level dropping?`;
+
+    draw();
+  }
+
+  // ── Event listeners ────────────────────────────────────────────────────────
+  slR.addEventListener('input',  () => { R    = parseFloat(slR.value);  resetTime(); });
+  slH.addEventListener('input',  () => { H    = parseFloat(slH.value);  resetTime(); });
+  slh.addEventListener('input',  () => { h    = parseFloat(slh.value);  resetTime(); });
+  slDV.addEventListener('input', () => { dvdt = parseFloat(slDV.value); resetTime(); });
+  slT.addEventListener('input',  () => {
+    t = parseFloat(slT.value);
+    h = hAtTime(t);
+    update();
+  });
+
+  update();
+</script>
+</body>
+</html>

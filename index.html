@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Related Rates — Period 5</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: #ffffff;
+    color: #111111;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px 40px;
+    gap: 40px;
+  }
+
+  .hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    color: #111111;
+  }
+
+  .hero h1 span {
+    font-style: italic;
+    color: #555555;
+  }
+
+  .hero p {
+    font-size: 0.9rem;
+    color: #888888;
+    letter-spacing: 0.02em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .problem-card {
+    background: #f5f5f5;
+    border: 1px solid #bbbbbb;
+    border-radius: 14px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    cursor: pointer;
+  }
+
+  .problem-card:hover {
+    border-color: #888888;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+  }
+
+  .problem-card.disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: normal;
+    color: #111111;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: #666666;
+    line-height: 1.6;
+  }
+
+  .card-tag {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: #999999;
+    background: #e8e8e8;
+    border-radius: 4px;
+    padding: 2px 8px;
+    align-self: flex-start;
+    letter-spacing: 0.04em;
+  }
+
+  .card-tag.available {
+    color: #333333;
+    background: #dddddd;
+  }
+
+  footer {
+    font-size: 0.78rem;
+    color: #aaaaaa;
+    letter-spacing: 0.04em;
+    padding-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Related Rates &mdash; <span>Interactive Problems</span></h1>
+  <p>Andrew, Shloke, Stefan, Chit Ming &mdash; Period 5</p>
+</div>
+
+<div class="grid">
+
+  <a class="problem-card" href="ladder.html">
+    <div class="card-icon">🪜</div>
+    <div class="card-title">Ladder Sliding Down a Wall</div>
+    <div class="card-desc">A ladder leans against a wall. As the top slides down, find how fast the base moves away.</div>
+    <span class="card-tag available">Available</span>
+  </a>
+
+  <a class="problem-card" href="cone.html">
+    <div class="card-icon">💧</div>
+    <div class="card-title">Water Draining from a Cone</div>
+    <div class="card-desc">Water drains from a conical tank. Find the rate at which the water level drops.</div>
+    <span class="card-tag available">Available</span>
+  </a>
+
+  <div class="problem-card disabled">
+    <div class="card-icon">🎈</div>
+    <div class="card-title">Expanding Balloon</div>
+    <div class="card-desc">Air is pumped into a spherical balloon. Find how fast the radius is increasing.</div>
+    <span class="card-tag">Coming soon</span>
+  </div>
+
+  <div class="problem-card disabled">
+    <div class="card-icon">🚗</div>
+    <div class="card-title">Two Cars at an Intersection</div>
+    <div class="card-desc">Two cars approach an intersection. Find how fast the distance between them changes.</div>
+    <span class="card-tag">Coming soon</span>
+  </div>
+
+  <div class="problem-card disabled">
+    <div class="card-icon">🌅</div>
+    <div class="card-title">Shadow Length</div>
+    <div class="card-desc">A person walks away from a streetlight. Find how fast their shadow lengthens.</div>
+    <span class="card-tag">Coming soon</span>
+  </div>
+
+</div>
+
+<footer>Made by Andrew, Shloke, Stefan, Chit Ming &mdash; Period 5</footer>
+
+</body>
+</html>
